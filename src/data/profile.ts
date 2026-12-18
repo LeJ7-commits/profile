@@ -12,35 +12,30 @@ export const profile = {
   },
   description:
     'Jay Jiayang Le, data engineer at Viaplay in Stockholm. I build data-quality platforms, Airflow and dbt pipelines, and AI agents on production data.',
-  manifesto:
-    'I build data platforms that notice what’s wrong before anyone downstream does.',
-  summary:
-    'I work across the whole data pipeline, from ingestion and dimensional models to quality checks and the tools that let non-engineers query the data themselves. Right now that is ad-sales and content data at Viaplay.',
+  manifesto: 'I catch bad data before anyone downstream sees it.',
 };
 
 /**
- * Headline numbers. Every figure is taken from shipped production work.
- * `count` drives the count-up animation; `value` is the final, static text.
+ * What the work cut. Every figure is taken from shipped production work.
+ * `left` is the share that remains: it sets the width of the ribbon's right end, to scale.
  */
-export const metrics = [
-  { value: '62.5%', count: { to: 62.5, post: '%', decimals: 1 }, unit: 'lower', label: 'projected database cost after the PostgreSQL v2 cutover' },
-  { value: '94%', count: { to: 94, post: '%' }, unit: 'faster', label: 'daily attribution query after moving legacy feeds onto dbt' },
-  { value: '48%', count: { to: 48, post: '%' }, unit: 'faster', label: 'daily content-platform ETL, 96 to ~50 minutes' },
-  { value: '97%', count: { to: 97, post: '%' }, unit: 'fewer', label: 'critical data errors a month at Boston Scientific' },
-] as const satisfies ReadonlyArray<{
-  value: string;
-  count: { pre?: string; post?: string; from?: number; to: number; decimals?: number };
-  unit: string;
-  label: string;
-}>;
+export type Result = { company: 'Viaplay' | 'Boston Scientific'; figure: string; unit: string; label: string; before: string; after: string; left: number };
+export const results: Result[] = [
+  { company: 'Viaplay', figure: '48%', unit: 'faster', label: 'Daily content data load', before: '96 minutes', after: '~50 minutes', left: 52 },
+  { company: 'Viaplay', figure: '94%', unit: 'faster', label: 'Daily attribution query', before: 'Old query', after: '6% of the time', left: 6 },
+  { company: 'Viaplay', figure: '89%', unit: 'smaller', label: 'Executive report', before: 'Old report', after: '11% of the size', left: 11 },
+  { company: 'Viaplay', figure: '62.5%', unit: 'cheaper', label: 'Database cost, projected', before: 'Old database', after: '37.5% of the cost', left: 37.5 },
+  { company: 'Boston Scientific', figure: '97%', unit: 'fewer', label: 'Critical data errors', before: '400+ a month', after: 'Single digits', left: 3 },
+  { company: 'Boston Scientific', figure: '~90%', unit: 'faster', label: 'Reporting cycle', before: '2.5 weeks', after: '1 to 2 days', left: 10 },
+];
 
 export const stack = [
-  { group: 'Languages', items: ['Python', 'SQL (PostgreSQL, T-SQL)', 'TypeScript', 'R'] },
-  { group: 'Orchestration & transformation', items: ['Airflow', 'dbt', 'Meltano'] },
-  { group: 'Cloud', items: ['AWS: S3, Redshift, Glue, Lambda, Step Functions', 'Azure: Data Factory, Blob, SQL', 'GCP: BigQuery, Vertex AI'] },
-  { group: 'Lakehouse & streaming', items: ['Databricks', 'Delta Lake', 'Structured Streaming', 'PySpark'] },
-  { group: 'AI engineering', items: ['LangGraph', 'OpenAI SDK', 'Nebius Token Factory', 'Tavily'] },
-  { group: 'Infrastructure', items: ['Terraform', 'Docker', 'GitHub Actions', 'Git / GitLab'] },
+  { group: 'Languages', items: ['Python', 'PostgreSQL', 'T-SQL', 'TypeScript', 'R'] },
+  { group: 'Pipelines', items: ['Airflow', 'dbt', 'Meltano'] },
+  { group: 'Cloud', items: ['AWS S3', 'Redshift', 'Glue', 'Lambda', 'Step Functions', 'Azure Data Factory', 'Azure Blob', 'Azure SQL', 'BigQuery', 'Vertex AI'] },
+  { group: 'Lakehouse', items: ['Databricks', 'Delta Lake', 'Structured Streaming', 'PySpark'] },
+  { group: 'AI agents', items: ['LangGraph', 'OpenAI SDK', 'Nebius Token Factory', 'Tavily'] },
+  { group: 'Infrastructure', items: ['Terraform', 'Docker', 'GitHub Actions', 'GitLab'] },
 ] as const;
 
 /**
@@ -70,4 +65,11 @@ export const education = [
   { degree: 'BCom Business Analytics & Applied Economics', school: 'Monash University, Australia', years: '2020 to 2023' },
 ];
 
-export const languages = ['English', 'Mandarin', 'Cantonese', 'Bahasa', 'Swedish (learning)'];
+/** Each language written in itself; `name` is the English name, read out by screen readers. */
+export const languages = [
+  { text: 'English', name: 'English', lang: 'en' },
+  { text: '中文', name: 'Mandarin', lang: 'zh-Hans' },
+  { text: '粵語', name: 'Cantonese', lang: 'zh-Hant-HK' },
+  { text: 'Bahasa', name: 'Bahasa', lang: 'ms' },
+  { text: 'Svenska', name: 'Swedish', lang: 'sv', note: 'learning' },
+];

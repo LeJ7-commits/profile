@@ -4,7 +4,7 @@
  *
  * - Reads colours from CSS custom properties so tokens stay the source of truth.
  * - Renders at reduced resolution and pauses when off-screen or tab hidden.
- * - Honours prefers-reduced-motion by drawing a single still frame.
+ * - Draws a single still frame while <html data-motion> is "off" (see motion.ts).
  * - Falls back to the CSS gradient already on the container if WebGL is absent,
  *   or if the first frame comes out near-black (see `looksBroken`).
  *
@@ -27,6 +27,7 @@ precision mediump float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uPointer;
+uniform float uFlow;
 uniform vec3 c1; uniform vec3 c2; uniform vec3 c3; uniform vec3 c4;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -47,7 +48,8 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
   float t = uTime * 0.045;
-  p += (uPointer - 0.5) * 0.18;
+  p += (uPointer - 0.5) * 0.3;
+  p.x -= uTime * uFlow;
 
   vec2 q = vec2(fbm(p * 1.4 + t), fbm(p * 1.4 - t + 3.1));
   vec2 r = vec2(fbm(p * 1.6 + 2.2 * q + vec2(1.7, 9.2) + t * 1.3),
@@ -63,7 +65,7 @@ void main() {
 
   // Keep the lower-left calmer so the monumental type stays legible.
   float vignette = smoothstep(1.35, 0.15, length(uv - vec2(0.75, 0.7)));
-  col = mix(c4 * 0.55, col, 0.45 + 0.55 * vignette);
+  col = mix(c4 * 0.55, col, uFlow > 0.0 ? 1.0 : 0.45 + 0.55 * vignette);
   col *= 0.84 + 0.06 * hash(gl_FragCoord.xy + uTime); // depth + film grain
 
   gl_FragColor = vec4(col, 1.0);
@@ -91,17 +93,17 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 }
 
 /**
- * Reads the first rendered frame back and reports whether it is essentially black,
- * which is what a GPU without enough float precision produces. A healthy frame has
- * a mean channel value around 110-120; a precision-collapsed one is ~24.
+ * Reads the first rendered frame back and reports whether it has no light in it, which is
+ * what a GPU without enough float precision produces (every pixel lands on the darkest stop).
+ * A healthy frame always holds some jade, even while a dark fold is passing.
  */
 function looksBroken(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
   const w = canvas.width, h = canvas.height;
   const px = new Uint8Array(w * h * 4);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-  let sum = 0;
-  for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
-  return sum / ((px.length / 4) * 3) < 45;
+  let lit = 0;
+  for (let i = 1; i < px.length; i += 4) if (px[i] > 80) lit++;
+  return lit / (w * h) < 0.02;
 }
 
 export function mountAurora(canvas: HTMLCanvasElement) {
@@ -129,11 +131,12 @@ export function mountAurora(canvas: HTMLCanvasElement) {
 
   const u = (n: string) => gl.getUniformLocation(prog, n);
   const uRes = u('uRes'), uTime = u('uTime'), uPointer = u('uPointer');
+  gl.uniform1f(u('uFlow'), Number(canvas.dataset.flow ?? 0));
   (['--aurora-1', '--aurora-2', '--aurora-3', '--aurora-4'] as const).forEach((name, i) => {
     gl.uniform3fv(u(`c${i + 1}`), readRgb(name));
   });
 
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => document.documentElement.dataset.motion === 'off';
   const scale = 0.5; // render at half resolution; the texture is soft by design
   const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
@@ -147,13 +150,16 @@ export function mountAurora(canvas: HTMLCanvasElement) {
 
   let raf = 0;
   let visible = true;
-  const start = performance.now() - 40_000; // start mid-flow, not at t=0
+  let clock = 40; // seconds of flow; starts mid-flow and stops while paused, so it never jumps
+  let last = 0;
 
   const draw = (now: number) => {
     pointer.x += (pointer.tx - pointer.x) * 0.03;
     pointer.y += (pointer.ty - pointer.y) * 0.03;
     // Keep the time uniform small so float precision never degrades on long visits.
-    gl.uniform1f(uTime, ((now - start) / 1000) % 1200);
+    if (last) clock += Math.min(0.1, (now - last) / 1000);
+    last = now;
+    gl.uniform1f(uTime, clock % 1200);
     gl.uniform2f(uPointer, pointer.x, pointer.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -165,7 +171,8 @@ export function mountAurora(canvas: HTMLCanvasElement) {
 
   const run = () => {
     cancelAnimationFrame(raf);
-    if (reduce.matches) draw(performance.now());
+    last = 0;
+    if (still()) draw(performance.now());
     else if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   };
 
@@ -175,10 +182,10 @@ export function mountAurora(canvas: HTMLCanvasElement) {
   canvas.dataset.ready = 'true';
   run();
 
-  new ResizeObserver(() => { resize(); if (reduce.matches) draw(performance.now()); }).observe(canvas);
+  new ResizeObserver(() => { resize(); last = 0; draw(performance.now()); }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
   document.addEventListener('visibilitychange', run);
-  reduce.addEventListener('change', run);
+  document.addEventListener('motionchange', run);
   window.addEventListener('pointermove', (e) => {
     pointer.tx = e.clientX / window.innerWidth;
     pointer.ty = 1 - e.clientY / window.innerHeight;

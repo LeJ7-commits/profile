@@ -3,24 +3,29 @@ export type Point = { lead: string; text: string };
 export type Highlight = { title: string; points: Point[] };
 
 export type Role = {
+  /** The one thing to remember about the role, set large beside its diagram. */
+  headline: string;
+  diagram: 'ask' | 'fan' | 'call';
+  logo?: { file: string; width: number; height: number };
   company: string;
   role: string;
   period: string;
   location: string;
   intro?: string;
   themes: Highlight[];
-  /** Extra detail, shown behind a "More" disclosure so the default view stays skimmable. */
-  more?: string[];
   links?: { label: string; href: string }[];
 };
 
 /*
- * Written for a 15-second skim: max two bullets per theme, each leading with its number.
+ * The page shows the headline and its diagram; the themes sit behind a "details" disclosure.
  * Viaplay partner platforms are anonymised; metrics are exact.
  */
 export const experience: Role[] = [
   {
     company: 'Viaplay',
+    headline: 'Colleagues ask the data a question in plain words.',
+    diagram: 'ask',
+    logo: { file: 'viaplay.webp', width: 480, height: 117 },
     role: 'Data Engineer',
     period: 'Aug 2026 to present',
     location: 'Stockholm',
@@ -59,6 +64,8 @@ export const experience: Role[] = [
   },
   {
     company: 'Energy Quant Solutions Sweden',
+    headline: 'One clear call on every energy forecast.',
+    diagram: 'call',
     role: 'Master’s thesis, model validation',
     period: '2026',
     location: 'Lund',
@@ -79,6 +86,9 @@ export const experience: Role[] = [
   },
   {
     company: 'Boston Scientific',
+    headline: 'One pipeline for six markets and 200+ people.',
+    diagram: 'fan',
+    logo: { file: 'boston-scientific.webp', width: 480, height: 163 },
     role: 'Data Analyst, data engineering',
     period: 'Aug 2023 to Jul 2025',
     location: 'Southeast Asia',

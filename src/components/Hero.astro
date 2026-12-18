@@ -1,27 +1,24 @@
 ---
 import { profile } from '../data/profile';
-import ScrollBadge from './ScrollBadge.astro';
 import AuroraCanvas from './AuroraCanvas.astro';
 import SplitText from './SplitText.astro';
 ---
 
 <section id="top" data-band="dark" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-obsidian text-paper">
   <AuroraCanvas />
-  <!-- Scrim: darkens the top edge so the nav stays readable, the foot so the actions do, and the left so the name and sentence keep contrast as the aurora moves. -->
+  <!-- Scrim: darkens the top edge so the nav stays readable, and the foot and left so the name, sentence and actions keep contrast as the aurora moves. -->
   <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom, var(--color-veil), transparent 220px), linear-gradient(to top, var(--color-veil), transparent 45%), linear-gradient(to right, var(--color-veil), transparent 65%)" aria-hidden="true"></div>
 
-  <div class="page flex flex-1 flex-col justify-end pt-[calc(var(--nav-height)+var(--space-40))] pb-10">
-    <h1 class="text-display font-normal tracking-[-0.035em]">
-      <SplitText text="Jay Le" delay={2} class="block" />
+  <div class="page flex flex-1 flex-col justify-end pt-[calc(var(--nav-height)+var(--space-40))] pb-12 md:pb-16">
+    <h1 class="text-display font-normal tracking-[-0.035em] -ml-[0.04em]">
+      <SplitText text="Jay Le" class="block" />
     </h1>
-    <p class="reveal mt-6 max-w-[32ch] text-lede font-light text-paper-soft" style="--i:2">Data engineer at {profile.employer} in {profile.city}, building data platforms and AI agents.</p>
-  </div>
-
-  <div class="page flex items-end justify-between gap-6 pb-8">
-    <div class="relative"><ScrollBadge /></div>
-    <div class="flex flex-wrap justify-end gap-3">
-      <a href="#experience" class="pill pill-inverse">Experience</a>
-      <a href="#contact" class="pill pill-inverse">Get in touch</a>
+    <div class="reveal mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8" style="--i:3">
+      <p class="max-w-[30ch] text-lede font-light text-paper-soft">I build data platforms and AI agents at {profile.employer} in {profile.city}.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#results" class="pill pill-solid">See the results</a>
+        <a href="#contact" class="pill pill-inverse">Contact me</a>
+      </div>
     </div>
   </div>
 </section>

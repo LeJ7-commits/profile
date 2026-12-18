@@ -1,77 +1,74 @@
 ---
 import { experience } from '../data/experience';
-import SectionHead from './SectionHead.astro';
-import AuroraCanvas from './AuroraCanvas.astro';
+import { certifications, education, languages } from '../data/profile';
 import SplitText from './SplitText.astro';
+import RoleDiagram from './RoleDiagram.astro';
+import AuroraWash from './AuroraWash.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
-<!-- The page's second dark band: live aurora dimmed behind the strongest proof. -->
-<section id="experience" data-band="dark" class="inverse relative isolate overflow-hidden bg-obsidian text-paper py-24 md:py-38">
-  <AuroraCanvas dim={0.78} />
+<section id="work" data-band="light" class="relative isolate overflow-clip py-24 md:py-32" aria-labelledby="work-title">
   <div class="page">
-    <SectionHead title="Results at Viaplay and Boston Scientific." />
+    <SplitText as="h2" id="work-title" text="Where I did it" class="text-heading font-light tracking-[-0.02em]" />
 
     {experience.map((r, i) => (
-      <article class="reveal border-t border-hairline-inverse py-12 md:py-16 grid gap-8 md:grid-cols-[180px_1fr] md:gap-10">
-        <div class="flex flex-col gap-2">
-          <p class="label">{r.period}</p>
-          <p class="label text-ash">{r.location}</p>
-        </div>
-        <div>
-          {i === 0 ? (
-            <SplitText as="h3" text={r.company} class="text-heading-lg font-normal tracking-[-0.04em]" />
+      <article class="relative isolate mt-24 grid items-center gap-x-20 gap-y-10 md:mt-36 md:grid-cols-2">
+        {i !== 1 && <AuroraWash class={i === 0 ? 'right-[-15%] top-[-10%] h-[110%] w-[70%]' : 'left-[-10%] top-0 h-full w-[65%]'} />}
+        <div class="reveal">
+          {r.logo ? (
+            <h3><img src={`${base}logos/${r.logo.file}`} alt={r.company} width={r.logo.width} height={r.logo.height} class="h-auto w-40" loading="lazy" /></h3>
           ) : (
-            <h3 class="text-subheading tracking-[-0.02em]">{r.company}</h3>
+            <h3 class="text-body font-semibold">{r.company}</h3>
           )}
-          <p class="mt-3 text-body text-ash">{r.role}</p>
-          {r.intro && <p class="mt-6 text-body text-paper-soft max-w-[60ch]">{r.intro}</p>}
-
-          {r.themes.length > 0 && (
-            <div class="mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-2">
+          <p class="mt-4 text-body-sm text-felt">{r.role}<br />{r.period}, {r.location}</p>
+          <p class="mt-6 max-w-[18ch] text-subheading font-light tracking-[-0.02em] text-balance">{r.headline}</p>
+        </div>
+        <div class:list={['reveal', i % 2 === 1 && 'md:order-first']} style="--i:1"><RoleDiagram kind={r.diagram} /></div>
+        <div class="flex flex-wrap items-start gap-3 md:col-span-2">
+          {r.links?.map((l) => <a href={l.href} class="pill" target="_blank" rel="noopener">{l.label}</a>)}
+          <details class="more open:w-full">
+            <summary class="pill"><svg viewBox="0 0 16 16" class="more-icon size-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>All results<span class="sr-only"> at {r.company}</span></summary>
+            <div class="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
               {r.themes.map((t) => (
                 <div>
-                  <h4 class="label mb-5 border-b border-hairline-inverse pb-3 font-semibold">{t.title}</h4>
-                  <ul class="flex flex-col gap-4 text-body-sm text-paper-soft">
-                    {t.points.map((pt) => (
-                      <li class="grid grid-cols-[20px_1fr]">
-                        <span class="text-ash" aria-hidden="true">·</span>
-                        <span><strong class="font-semibold text-paper">{pt.lead}</strong> {pt.text}</span>
-                      </li>
-                    ))}
+                  <h4 class="text-body font-semibold">{t.title}</h4>
+                  <ul class="mt-3 flex flex-col gap-3 text-body-sm text-felt">
+                    {t.points.map((pt) => <li><strong class="font-semibold text-obsidian">{pt.lead}</strong> {pt.text}</li>)}
                   </ul>
                 </div>
               ))}
             </div>
-          )}
-
-          {r.links && (
-            <div class="mt-8 flex flex-wrap gap-3">
-              {r.links.map((l) => (
-                <a href={l.href} class="pill pill-inverse" target="_blank" rel="noopener">{l.label}</a>
-              ))}
-            </div>
-          )}
-
-          {r.more && (
-            <details class="more mt-10 border-t border-hairline-inverse pt-6">
-              <summary class="label flex cursor-pointer list-none items-center gap-3 text-ash hover:text-paper">
-                <span class="more-icon inline-block transition-transform duration-[var(--duration-glide)] ease-[var(--ease-glide)]" aria-hidden="true">+</span>
-                More from {r.company}
-              </summary>
-              <ul class="mt-6 grid gap-x-10 gap-y-4 text-body-sm text-paper-soft lg:grid-cols-2">
-                {r.more.map((m) => (
-                  <li class="grid grid-cols-[20px_1fr]"><span class="text-ash" aria-hidden="true">·</span><span>{m}</span></li>
-                ))}
-              </ul>
-            </details>
-          )}
+          </details>
         </div>
       </article>
     ))}
+
+    <div class="mt-32 grid gap-x-20 gap-y-16 md:mt-44 md:grid-cols-2">
+      <div class="reveal">
+        <h3 class="text-subheading font-light tracking-[-0.02em]">Certified</h3>
+        <ul class="mt-6 flex flex-col items-start gap-3">
+          {certifications.map((c) => <li><a href={c.href} target="_blank" rel="noopener" class="pill" aria-label={`${c.label}, see the certificate`} title={c.name}>{c.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="reveal" style="--i:1">
+        <h3 class="text-subheading font-light tracking-[-0.02em]">Studied</h3>
+        <ul class="mt-6 flex flex-col gap-5">
+          {education.map((e) => <li class="text-body-sm"><span class="block text-body">{e.degree}</span><span class="text-felt">{e.school}, {e.years}</span></li>)}
+        </ul>
+      </div>
+      <div class="reveal md:col-span-2">
+        <h3 class="text-subheading font-light tracking-[-0.02em]">Speaks</h3>
+        <ul class="mt-4 flex flex-wrap items-baseline gap-x-[0.7em] text-heading-sm font-light tracking-[-0.02em]">
+          {languages.map((l) => <li><span lang={l.lang} aria-hidden="true">{l.text}</span><span class="sr-only">{l.name}</span>{l.note && <span class="ml-2 text-body-sm tracking-normal text-felt">{l.note}</span>}</li>)}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
+  .more summary { cursor: pointer; list-style: none; }
   .more summary::-webkit-details-marker { display: none; }
-  .more[open] .more-icon { transform: rotate(45deg); }
+  .more-icon { transition: transform var(--duration-glide) var(--ease-glide); }
+  .more[open] .more-icon { transform: rotate(135deg); }
 </style>

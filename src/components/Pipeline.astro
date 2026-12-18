@@ -1,0 +1,102 @@
+---
+/**
+ * The manifesto as a working machine: jade rows flow from source to report, gold
+ * (bad) rows drop out at the checks. Drawn twice, across for wide screens and down
+ * for phones, from the two layouts below. The visitor can send a bad row through.
+ */
+import { profile } from '../data/profile';
+import SplitText from './SplitText.astro';
+import ToolField from './ToolField.astro';
+
+type Pt = [number, number];
+const sources = ['Ad sales', 'Content', 'Video'];
+const outputs = ['Reports', 'AI agents'];
+const steps = [
+  { name: 'Airflow', does: 'starts each job' },
+  { name: 'dbt', does: 'shapes the tables' },
+  { name: 'Checks', does: 'stop bad rows' },
+];
+
+const wide = {
+  id: 'wide', box: '0 0 1080 440', r: 58, pill: [148, 52], cls: 'hidden lg:block',
+  src: [[74, 50], [74, 170], [74, 290]] as Pt[],
+  step: [[340, 170], [560, 170], [780, 170]] as Pt[],
+  out: [[1004, 90], [1004, 250]] as Pt[],
+  tray: [780, 388] as Pt,
+  does: ([x, y]: Pt, i: number) => ({ x, y: i === 2 ? y - 78 : y + 88, anchor: 'middle' as const }),
+  enter: ([x, y]: Pt) => `M${x},${y} C${x + 160},${y} ${x + 130},170 340,170 L780,170`,
+  leave: ([x, y]: Pt) => `C900,170 880,${y} ${x},${y}`,
+  drop: 'L780,388',
+  trayText: { x: 830, y: 384, anchor: 'start' as const },
+};
+const tall = {
+  id: 'tall', box: '0 0 372 640', r: 46, pill: [104, 44], cls: 'mx-auto max-w-[420px] lg:hidden',
+  src: [[56, 26], [180, 26], [304, 26]] as Pt[],
+  step: [[180, 150], [180, 280], [180, 410]] as Pt[],
+  out: [[92, 590], [268, 590]] as Pt[],
+  tray: [44, 410] as Pt,
+  does: ([x, y]: Pt) => ({ x: x + 60, y: y + 5, anchor: 'start' as const }),
+  enter: ([x, y]: Pt) => `M${x},${y} C${x},90 180,80 180,150 L180,410`,
+  leave: ([x, y]: Pt) => `C180,520 ${x},500 ${x},${y}`,
+  drop: 'L44,410',
+  trayText: { x: 4, y: 456, anchor: 'start' as const },
+};
+const layouts = [wide, tall];
+---
+
+<section id="pipeline" data-band="dark" class="inverse relative isolate overflow-clip bg-obsidian py-24 text-paper md:py-32" aria-labelledby="pipeline-title">
+  <div class="page">
+    <SplitText as="h2" id="pipeline-title" text={profile.manifesto} class="max-w-[24ch] text-heading font-light tracking-[-0.02em]" />
+
+    <div class="reveal mt-14 md:mt-16" data-pipeline>
+      {layouts.map((l) => {
+        const good = l.src.flatMap((s) => l.out.map((o) => l.enter(s) + l.leave(o)));
+        const bad = l.src.map((s) => `${l.enter(s)} ${l.drop}`);
+        return (
+          <svg viewBox={l.box} class:list={['flow w-full', l.cls]} aria-hidden="true" data-layout={l.id} data-bad={JSON.stringify(bad)}>
+            <g class="wires">{[...good, ...bad.slice(0, 1)].map((d) => <path class="wire" d={d} />)}</g>
+            {good.map((d, i) => [0, 1, 2, 3].map((k) => (
+              <circle class="bead" r={5} style={`offset-path:path('${d}');animation-delay:${-(i * 1.37 + k * 2.53)}s`} />
+            )))}
+            {bad.map((d, i) => <circle class="bead bead-bad" r={8} style={`offset-path:path('${d}');animation-delay:${-i * 3.4 - 1}s`} />)}
+            <g data-sent></g>
+            {l.src.map(([x, y], i) => (
+              <g class="node"><rect x={x - l.pill[0] / 2} y={y - l.pill[1] / 2} width={l.pill[0]} height={l.pill[1]} rx={l.pill[1] / 2} /><text x={x} y={y + 6} text-anchor="middle">{sources[i]}</text></g>
+            ))}
+            {l.step.map((p, i) => {
+              const t = l.does(p, i);
+              return (
+                <g class="node" data-gate={i === 2 ? '' : undefined}>
+                  <circle cx={p[0]} cy={p[1]} r={l.r} />
+                  <text x={p[0]} y={p[1] + 7} text-anchor="middle" class="big">{steps[i].name}</text>
+                  <text x={t.x} y={t.y} text-anchor={t.anchor} class="soft">{steps[i].does}</text>
+                </g>
+              );
+            })}
+            {l.out.map(([x, y], i) => (
+              <g class="node node-full"><rect x={x - l.pill[0] / 2} y={y - l.pill[1] / 2} width={l.pill[0]} height={l.pill[1]} rx={l.pill[1] / 2} /><text x={x} y={y + 6} text-anchor="middle">{outputs[i]}</text></g>
+            ))}
+            <g class="tray" data-tray>
+              <circle cx={l.tray[0]} cy={l.tray[1]} r={l.id === 'wide' ? 30 : 26} />
+              <text x={l.tray[0]} y={l.tray[1] + 7} text-anchor="middle" class="big">52</text>
+            </g>
+            <text x={l.trayText.x} y={l.trayText.y} text-anchor={l.trayText.anchor}><tspan>issues caught</tspan><tspan x={l.trayText.x} dy="20" class="soft">before reporting</tspan></text>
+          </svg>
+        );
+      })}
+      <p class="sr-only">Ad-sales, content and video data go through Airflow, then dbt, then automatic checks. Good rows reach the reports and AI agents. The checks stop bad rows: 52 issues were caught before they reached reporting.</p>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 lg:-mt-16">
+      <button type="button" class="pill pill-solid" data-send-bad>Send a bad row</button>
+      <p class="min-h-[1lh] text-body-sm text-ash" role="status" data-send-status></p>
+    </div>
+
+    <ToolField />
+  </div>
+</section>
+
+<script>
+  import { initPipeline } from '../scripts/pipeline';
+  initPipeline();
+</script>

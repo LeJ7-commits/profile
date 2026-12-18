@@ -1,0 +1,110 @@
+---
+/**
+ * Every result is a cut, so one picture tells all six: a ribbon of live aurora
+ * whose left end is "before" and whose right end is what was left, to scale.
+ * The ribbon is the aurora canvas behind a clip-path; src/scripts/ribbon.ts moves it.
+ */
+import { results } from '../data/profile';
+import { ribbonPath } from '../scripts/ribbon-path';
+import AuroraCanvas from './AuroraCanvas.astro';
+import SplitText from './SplitText.astro';
+const first = results[0];
+const companies = [...new Set(results.map((r) => r.company))];
+---
+
+<section id="results" data-band="light" data-ribbon class="relative isolate overflow-clip py-20 md:py-24" aria-labelledby="results-title">
+  <div class="page">
+    <SplitText as="h2" id="results-title" text="What my work cut" class="text-heading font-light tracking-[-0.02em]" />
+  </div>
+
+  <div class="ribbon-stage relative mt-10 md:mt-12">
+    <div class="ribbon" data-ribbon-shape style={`clip-path:${ribbonPath(first.left)}`} aria-hidden="true">
+      <AuroraCanvas flow={0.05} />
+      <div class="absolute inset-0" style="background:linear-gradient(to right, var(--color-veil-strong), transparent 48%)"></div>
+    </div>
+    <div class="page pointer-events-none absolute inset-0 grid grid-cols-2 items-center" aria-hidden="true">
+      <p class="ribbon-before text-paper"><span class="label block">Before</span><span data-ribbon-before class="text-subheading font-light">{first.before}</span></p>
+      <p class="ribbon-after self-start text-right" data-ribbon-after-box style={`--left:${first.left}`}><span class="label block text-felt">After</span><span data-ribbon-after class="text-subheading font-light">{first.after}</span></p>
+    </div>
+  </div>
+
+  <div class="page mt-16 grid gap-x-16 gap-y-10 md:mt-12 md:grid-cols-[2fr_1fr]">
+    {companies.map((c) => (
+      <div role="group" aria-label={c}>
+        <p class="mb-4 text-body-sm text-felt" aria-hidden="true">{c}</p>
+        <ul class:list={['grid grid-cols-2 gap-x-6 gap-y-2', c === 'Viaplay' ? 'sm:grid-cols-4' : '']}>
+          {results.map((r, i) => r.company === c && (
+            <li>
+              <button type="button" class="result" data-result={i} data-before={r.before} data-after={r.after} data-left={r.left} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="block text-subheading tracking-[-0.03em] tabular-nums">{r.figure}</span>
+                <span class="block text-body-sm">{r.unit}</span>
+                <span class="label mt-1 block min-h-[2lh] text-felt">{r.label}</span>
+                <span class="sr-only">. Before: {r.before}. After: {r.after}.</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ribbon-stage {
+    container-type: size;
+    height: clamp(250px, 40vh, 400px);
+  }
+  .ribbon {
+    position: relative;
+    isolation: isolate;
+    height: 100%;
+    transition: clip-path var(--duration-slow) var(--ease-glide);
+    will-change: clip-path;
+  }
+  .ribbon-before { text-shadow: 0 0 2px var(--color-veil), 0 2px 24px var(--color-veil-strong); }
+  /* Sits just under the ribbon's right end, wherever that end is. */
+  .ribbon-after {
+    transform: translateY(calc((50 + var(--left) / 2) * 1cqh + var(--space-12)));
+    transition: transform var(--duration-slow) var(--ease-glide);
+  }
+
+  /* The timer line under the chosen result: full when it is time to move on. */
+  .result {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-12) 0 var(--space-28);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--duration-quick) ease;
+    color: var(--color-felt);
+  }
+  .result::before,
+  .result::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 var(--space-12);
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--color-hairline);
+  }
+  .result::after {
+    background: var(--color-obsidian);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .result:hover,
+  .result[aria-pressed='true'] { color: var(--color-obsidian); }
+  .result:active { color: var(--color-slate); }
+  .result[aria-pressed='true']::after { transform: none; }
+  :global([data-ribbon][data-auto='true']) .result[aria-pressed='true']::after { animation: fill var(--ribbon-step) linear both; }
+  :global([data-ribbon][data-hold='true']) .result[aria-pressed='true']::after { animation-play-state: paused; }
+  @keyframes fill { from { transform: scaleX(0); } }
+</style>
+
+<script>
+  import { initRibbon } from '../scripts/ribbon';
+  initRibbon();
+</script>

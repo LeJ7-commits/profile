@@ -1,39 +1,58 @@
 ---
 import { profile } from '../data/profile';
 const items = [
-  { href: '#experience', label: 'Experience' },
+  { href: '#results', label: 'Results' },
+  { href: '#work', label: 'Work' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
 
-<header id="nav" class="fixed inset-x-0 top-0 z-40 h-[var(--nav-height)] text-paper transition-[color,backdrop-filter] duration-[var(--duration-quick)]" data-surface="dark">
-  <nav class="page flex h-full items-center justify-between gap-6" aria-label="Primary">
-    <a href="#top" class="text-body-sm link-quiet">{profile.shortName}</a>
-    <ul class="flex items-center gap-5 sm:gap-7">
-      {items.map((i) => (
-        <li><a href={i.href} class="label link-quiet">{i.label}</a></li>
-      ))}
-    </ul>
+<header id="nav" class="nav fixed inset-x-0 top-0 z-40 h-[var(--nav-height)]" data-on="dark" data-top="true">
+  <nav class="page flex h-full items-center justify-between gap-4" aria-label="Primary">
+    <a href="#top" class="nav-link text-body-sm">{profile.shortName}</a>
+    <div class="flex items-center gap-1 sm:gap-3">
+      <ul class="flex items-center gap-1 sm:gap-3">
+        {items.map((i) => <li><a href={i.href} class="nav-link label">{i.label}</a></li>)}
+      </ul>
+      <button type="button" class="nav-link" data-motion-button aria-label="Pause motion">
+        <svg viewBox="0 0 16 16" class="size-4" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M4 3h2.6v10H4zM9.4 3H12v10H9.4z" /><path class="i-play" d="M4.5 2.6 13 8l-8.5 5.4z" /></svg>
+      </button>
+    </div>
   </nav>
 </header>
 
+<style>
+  .nav { transition: color var(--duration-quick) ease, background-color var(--duration-quick) ease; }
+  .nav[data-on='dark'] { color: var(--color-paper); background-color: var(--color-obsidian); }
+  .nav[data-on='light'] { color: var(--color-obsidian); background-color: var(--color-paper); }
+  .nav[data-top='true'] { background-color: transparent; }
+  .nav-link { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; white-space: nowrap; padding-inline: var(--space-8); cursor: pointer; }
+  .nav-link:first-child:not(li *) { margin-left: calc(-1 * var(--space-8)); }
+  .nav-link:hover { opacity: 0.7; }
+  .nav-link:active { opacity: 0.5; }
+  .i-play { display: none; }
+  :global(html[data-motion='off']) .i-play { display: inline; }
+  :global(html[data-motion='off']) .i-pause { display: none; }
+</style>
+
 <script>
-  // The header has no fill; it only swaps ink colour depending on the band beneath it.
+  import { motionOn, onMotion, setMotion } from '../scripts/motion-state';
+  // The bar takes the colour of the band beneath it, and is clear over the hero.
   const nav = document.getElementById('nav')!;
-  const bands = document.querySelectorAll<HTMLElement>('[data-band]');
+  const bands = [...document.querySelectorAll<HTMLElement>('[data-band]')];
   const check = () => {
     const y = nav.offsetHeight / 2;
-    let dark = false;
-    bands.forEach((b) => {
-      const r = b.getBoundingClientRect();
-      if (r.top <= y && r.bottom >= y) dark = b.dataset.band === 'dark';
-    });
-    nav.classList.toggle('text-paper', dark);
-    nav.classList.toggle('text-obsidian', !dark);
-    // Blur whatever scrolls under the bar, on light and dark bands alike, so labels never fight body text.
-    nav.classList.toggle('backdrop-blur-md', window.scrollY > 10);
+    const band = bands.find((b) => { const r = b.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    if (band) nav.dataset.on = band.dataset.band;
+    nav.dataset.top = String(band?.id === 'top' || band?.id === 'contact');
   };
   check();
   window.addEventListener('scroll', check, { passive: true });
   window.addEventListener('resize', check);
+
+  const button = nav.querySelector<HTMLButtonElement>('[data-motion-button]')!;
+  const label = () => button.setAttribute('aria-label', motionOn() ? 'Pause motion' : 'Play motion');
+  button.addEventListener('click', () => setMotion(!motionOn()));
+  onMotion(label);
+  label();
 </script>

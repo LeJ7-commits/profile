@@ -25,6 +25,7 @@
   --color-hairline-inverse: rgb(249 250 247 / 0.3); /* 1px on obsidian */
   --color-paper-soft: rgb(249 250 247 / 0.95); /* body copy on obsidian */
   --color-veil: rgb(7 12 10 / 0.5); /* scrim over the hero media */
+  --color-veil-strong: rgb(7 12 10 / 0.8); /* scrim under text at the foot of the close */
   --color-wash: rgb(7 12 10 / 0.06); /* hover fill on paper */
   --color-wash-strong: rgb(7 12 10 / 0.12); /* pressed fill on paper */
   --color-wash-inverse: rgb(249 250 247 / 0.1); /* hover fill on obsidian */
@@ -41,6 +42,7 @@
   --aurora-2: rgb(50 168 134);
   --aurora-3: rgb(14 76 64);
   --aurora-4: rgb(6 20 17);
+  --aurora-red: rgb(214 92 70); /* the RED call in the thesis diagram, nowhere else */
   --aurora-wash-opacity: 0.2; /* strength of the drifting wash on paper */
 
   /* ── Typography ─────────────────────────────────────────── */
@@ -53,10 +55,6 @@
   /* Scale from the reference; large steps fluid-clamp down for phones. */
   --text-label: 14px; /* labels, captions, nav: body face, sentence case, untracked */
   --text-label--line-height: 1.4;
-  --text-micro: 11px;
-  --text-micro--line-height: 1.36;
-  --text-caption: 12px;
-  --text-caption--line-height: 1.19;
   --text-body-sm: 16px;
   --text-body-sm--line-height: 1.5;
   --text-body: 18px;
@@ -101,6 +99,7 @@
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
+  --space-20: 20px;
   --space-28: 28px;
   --space-32: 32px;
   --space-40: 40px;

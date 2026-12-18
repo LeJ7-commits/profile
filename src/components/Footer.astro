@@ -1,36 +1,22 @@
 ---
 import { profile } from '../data/profile';
 import SplitText from './SplitText.astro';
-import AuroraWash from './AuroraWash.astro';
+import AuroraCanvas from './AuroraCanvas.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer id="contact" data-band="light" class="relative isolate overflow-clip border-t border-hairline pt-24 pb-10 md:pt-38">
-  <AuroraWash class="right-[-10%] top-[10%] h-[480px] w-[65%]" />
-  <div class="page">
-    <a href={`mailto:${profile.email}`} class="block text-[clamp(2rem,10vw,5.875rem)] leading-[0.9] font-normal tracking-[-0.04em] link-quiet break-words">
-      <SplitText text="Let’s talk data." />
-    </a>
-    <a href={`mailto:${profile.email}`} class="mt-8 inline-block text-lede font-light link-quiet break-all">{profile.email}</a>
-
-    <div class="mt-24 grid gap-10 sm:grid-cols-3 text-body-sm text-felt">
-      <address class="not-italic flex flex-col gap-2">
-        <span class="text-obsidian font-semibold">{profile.name}</span>
-        <span>{profile.role}, {profile.employer}</span>
-      </address>
-      <div class="flex flex-col gap-2">
-        <span class="text-obsidian font-semibold">Elsewhere</span>
-        <a class="link-quiet" href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-        <a class="link-quiet" href={profile.links.github} target="_blank" rel="noopener">GitHub</a>
-      </div>
-      <div class="flex flex-col gap-2">
-        <span class="text-obsidian font-semibold">Based in</span>
-        <span>{profile.location}</span>
-      </div>
+<footer id="contact" data-band="dark" class="inverse relative isolate flex min-h-[90svh] flex-col overflow-hidden bg-obsidian text-paper" aria-labelledby="contact-title">
+  <AuroraCanvas />
+  <div class="absolute inset-0 -z-10" style="background: linear-gradient(to top, var(--color-veil-strong), transparent 60%), linear-gradient(to right, var(--color-veil), transparent 70%)" aria-hidden="true"></div>
+  <div class="page flex flex-1 flex-col justify-end pt-[calc(var(--nav-height)+var(--space-40))] pb-10">
+    <SplitText as="h2" id="contact-title" text="Let’s talk data." class="text-[clamp(3.25rem,11vw,8.75rem)] leading-[0.95] font-normal tracking-[-0.04em]" />
+    <div class="reveal mt-10 flex flex-wrap gap-3" style="--i:2">
+      <a href={`mailto:${profile.email}`} class="pill pill-solid">{profile.email}</a>
+      <a href={profile.links.linkedin} class="pill pill-inverse" target="_blank" rel="noopener">LinkedIn</a>
+      <a href={profile.links.github} class="pill pill-inverse" target="_blank" rel="noopener">GitHub</a>
     </div>
-
-    <p class="mt-24 flex justify-between label text-felt">
-      <span>© {year} {profile.name}</span>
+    <p class="mt-20 flex flex-wrap justify-between gap-x-8 gap-y-2 label md:mt-28">
+      <span>© {year} {profile.name}, {profile.location}</span>
       <a href="#top" class="link-quiet">Back to top</a>
     </p>
   </div>

@@ -1,15 +1,7 @@
-/* Hallmark · checked: 2026-10-30 · genre: editorial (inferred)
- * floor: 0 FAIL · fixed: 2a, 7b, 15, 20, 24a, 26b, 34, 37, 40, 41, 44d, 49b, 54, 63, 67, F3, F20, F26
- * structural: printed, not rebuilt (58 screen budget, 59 section gaps, 24b spacing scale)
- * finish-review: subagent · 5 findings · 3 resolved 1 partial 1 unresolved (blooms kept by request)
- * built: the project · redesign: polish · v2.0.0 */
-/*! Hallmark · checked: 2026-10-30 · built: the project · redesign: polish · v2.0.0 */
-/* Hallmark · reworded "Where the numbers come from." to "Results at Viaplay and Boston Scientific." · the plain label names what the section holds */
-/* Hallmark · reworded "Stack, credentials, background." to "Stack, certifications and education." · the plain label names what the section holds */
-/* Hallmark · dropped 59.33 · 63 names the dot-joined meta string */
-/* Hallmark · reworded "jay jiayang le jay le" to "jay le" · the visually hidden duplicate made a 1,600px text block (44d) */
-/* Hallmark · reworded "i build data platforms that notice what’s wrong before anyone downstream does. i build data platforms that notice what’s wrong before anyone downstream does." to "i build data platforms that notice what’s wrong before anyone downstream does." · the visually hidden duplicate went with the split-text rework (44d) */
-/* Hallmark · reworded "viaplay viaplay" to "viaplay" · the visually hidden duplicate went with the split-text rework */
+/* Hallmark · checked: 2026-12-18 · genre: editorial · job: hire, the email in the hero and the close · built: the project · redesign: full, same aurora and type · v2.0.0 */
+/* Hallmark · signature: one ribbon of live aurora narrows from before to after, to scale */
+/* Hallmark · waive 39b · each result is a figure, its unit and its label in one target · the six results are the section's content, set as a picker, not marketing buttons */
+/* Hallmark · waive 26b · the page has no form and no control that can be disabled · the buttons are links, pickers and one pause switch */
 @import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
 @import './tokens.css';
@@ -61,8 +53,12 @@
 
   /* Focus rings appear instantly: no property that transitions touches outline. */
   :focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--focus, var(--color-obsidian));
     outline-offset: 4px;
+  }
+  [data-band='dark'],
+  [data-on='dark'] {
+    --focus: var(--color-paper);
   }
 }
 
@@ -116,28 +112,45 @@
     background-color: var(--color-wash-inverse-strong);
   }
 
-  .tag {
-    display: inline-block;
-    padding: var(--space-4) var(--space-12);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-tags);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    color: var(--color-inkstone);
-    transition:
-      border-color var(--duration-quick) ease,
-      background-color var(--duration-quick) ease;
+  /* The one filled button: paper on the dark bands. */
+  .pill-solid {
+    color: var(--color-obsidian);
+    border-color: var(--color-paper);
+    background-color: var(--color-paper);
   }
-  a.tag:hover {
-    border-color: var(--color-obsidian);
-    background-color: var(--color-wash);
+  .pill-solid:hover {
+    background-color: var(--color-paper-soft);
+    border-color: var(--color-ash);
   }
-  a.tag:active {
-    background-color: var(--color-wash-strong);
+  .pill-solid:active {
+    background-color: var(--color-ash);
   }
-  .tag-inverse {
-    border-color: var(--color-hairline-inverse);
-    color: var(--color-paper);
+  .pill-pick {
+    cursor: pointer;
+    padding-inline: var(--space-20);
+  }
+  .pill-pick[aria-pressed='true'] {
+    color: var(--color-obsidian);
+    background-color: var(--color-paper);
+  }
+  button.pill {
+    cursor: pointer;
+  }
+
+  /* Parked above the screen, so nothing moves when it takes focus. */
+  .skip {
+    position: fixed;
+    top: var(--space-12);
+    left: var(--space-12);
+    z-index: 50;
+    transform: translateY(-200%);
+    padding: var(--space-12) var(--space-20);
+    border-radius: var(--radius-buttons);
+    color: var(--color-obsidian);
+    background-color: var(--color-paper);
+  }
+  .skip:focus {
+    transform: none;
   }
 
   .link-quiet {
@@ -155,18 +168,83 @@
   .inverse .link-quiet:active {
     color: var(--color-pewter);
   }
+}
 
-  .rule {
-    border-top: 1px solid var(--color-hairline);
+/* ── Flow diagrams ────────────────────────────────────────────────────────
+ * Wires, nodes and the beads that run along the wires. Ink follows the band;
+ * the beads are aurora light. */
+.flow {
+  --ground: var(--color-paper);
+  overflow: visible;
+  font-size: 16px;
+  fill: currentColor;
+}
+.inverse .flow {
+  --ground: var(--color-obsidian);
+}
+.flow .wire,
+.flow .glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Faded as a group, so shared stretches do not add up to a darker line. */
+.flow .wires {
+  opacity: 0.35;
+}
+.flow .node rect,
+.flow .node circle {
+  fill: var(--ground);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.flow .node-full rect,
+.flow .node-full circle {
+  fill: currentColor;
+}
+.flow .node-full text {
+  fill: var(--ground);
+}
+.flow .big {
+  font-size: 20px;
+}
+.flow .soft {
+  opacity: 0.75;
+}
+.flow .bead {
+  fill: var(--aurora-2);
+  animation: ride 10s linear infinite;
+}
+.flow .bead-bad,
+.flow .bead-sent,
+.flow .tray circle {
+  fill: var(--aurora-1);
+}
+.flow .tray {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.flow .tray text {
+  fill: var(--color-obsidian);
+}
+.flow[data-rest] *,
+.aurora-wash[data-rest] * {
+  animation-play-state: paused !important;
+}
+@keyframes ride {
+  from {
+    offset-distance: 0%;
   }
-  .inverse .rule {
-    border-color: var(--color-hairline-inverse);
+  to {
+    offset-distance: 100%;
   }
 }
 
 /* ── Motion (driven by src/scripts/motion.ts) ─────────────────────────────
  * Everything below only hides or offsets content under html.js, so the page
- * is complete without JS, and the reduced-motion block restores final state. */
+ * is complete without JS. */
 
 /* Block reveal */
 html.js .reveal {
@@ -194,25 +272,14 @@ html.js .reveal.is-in {
 .split .wi {
   display: inline-block;
 }
-html.js [data-split='rise'] .wi {
+html.js [data-split] .wi {
   transform: translate3d(0, 110%, 0) rotate(4deg);
   transform-origin: left bottom;
   transition: transform var(--duration-slow) var(--ease-glide);
   transition-delay: calc((var(--wd, 0) + var(--wi, 0)) * 55ms);
 }
-html.js [data-split='rise'].is-in .wi {
+html.js [data-split].is-in .wi {
   transform: none;
-}
-
-/* Word scrub: muted → full ink as --lit goes 0 → 1 */
-[data-split='scrub'].is-scrubbing .wi {
-  opacity: calc(0.16 + var(--lit, 0) * 0.84);
-  transition: opacity var(--duration-quick) ease;
-}
-
-/* Counters never shift layout while ticking */
-[data-count-to] {
-  font-variant-numeric: tabular-nums;
 }
 
 /* Magnetic pills */
@@ -224,37 +291,25 @@ html.js [data-split='rise'].is-in .wi {
     background-color var(--duration-quick) ease;
 }
 
-/* Marquee */
-.marquee-track {
-  animation: marquee 60s linear infinite;
+/* One switch stops everything: <html data-motion="off">, set from the visitor's
+ * reduced-motion setting and by the pause button in the nav. */
+html[data-motion='off'] {
+  scroll-behavior: auto;
 }
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
 }
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+html[data-motion='off'] .reveal,
+html[data-motion='off'] [data-split] .wi {
+  opacity: 1;
+  transform: none;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  html.js .reveal,
-  html.js [data-split='rise'] .wi {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .marquee-track {
-    animation: none;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  html:not([data-motion='on']) * {
+    animation-play-state: paused !important;
   }
 }

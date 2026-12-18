@@ -6,12 +6,13 @@
  */
 interface Props {
   dim?: number; // 0–1 opacity of the obsidian veil
+  flow?: number; // sideways drift, left to right
 }
-const { dim = 0 } = Astro.props;
+const { dim = 0, flow = 0 } = Astro.props;
 ---
 
-<div class="aurora-fallback absolute inset-0 -z-20" aria-hidden="true"></div>
-<canvas data-aurora class="absolute inset-0 -z-10 size-full opacity-0 transition-opacity duration-[var(--duration-slow)] data-[ready=true]:opacity-100" aria-hidden="true"></canvas>
+<div class="aurora-fallback absolute -inset-10 -z-20" aria-hidden="true"></div>
+<canvas data-aurora data-flow={flow} class="absolute inset-0 -z-10 size-full opacity-0 transition-opacity duration-[var(--duration-slow)] data-[ready=true]:opacity-100" aria-hidden="true"></canvas>
 {dim > 0 && <div class="absolute inset-0 -z-10 bg-obsidian" style={`opacity:${dim}`} aria-hidden="true"></div>}
 
 <style>

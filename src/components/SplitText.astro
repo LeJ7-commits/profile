@@ -1,25 +1,24 @@
 ---
 /**
- * Splits text into words at build time for two motion modes (src/scripts/motion.ts):
- *  - "rise":  each word slides up from a mask, staggered, when scrolled into view.
- *  - "scrub": words brighten from muted to full ink as the reader scrolls past.
- * The words are real text with real spaces between them, so screen readers read
- * the sentence as written; without JS the text is static.
+ * Splits text into words at build time. Each word slides up from a mask, staggered,
+ * when scrolled into view (src/scripts/motion.ts). The words are real text with real
+ * spaces between them, so screen readers read the sentence as written; without JS the
+ * text is static.
  */
 import type { HTMLTag } from 'astro/types';
 
 interface Props {
   text: string;
   as?: HTMLTag;
-  mode?: 'rise' | 'scrub';
+  id?: string;
   class?: string;
   delay?: number; // stagger offset in word-steps, to chain after other elements
 }
-const { text, as: Tag = 'span', mode = 'rise', class: className, delay = 0 } = Astro.props;
+const { text, as: Tag = 'span', id, class: className, delay = 0 } = Astro.props;
 const words = text.split(/\s+/).filter(Boolean);
 ---
 
-<Tag class:list={[className, 'split']} data-split={mode} style={`--wd:${delay}`}>
+<Tag id={id} class:list={[className, 'split']} data-split="rise" style={`--wd:${delay}`}>
   {words.map((w, i) => (
     <>
       <span class="w" style={`--wi:${i}`}><span class="wi">{w}</span></span>{i < words.length - 1 && ' '}

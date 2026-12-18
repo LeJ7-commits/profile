@@ -44,11 +44,11 @@ const personJsonLd = JSON.stringify({
     <meta property="og:image:alt" content={`${profile.name}, data engineer at ${profile.employer}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>document.documentElement.classList.add('js');document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on';</script>
     <script type="application/ld+json" set:html={personJsonLd}></script>
   </head>
   <body class="overflow-x-clip">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 pill bg-paper">Skip to content</a>
+    <a href="#main" class="skip">Skip to content</a>
     <slot />
     <script>
       import { initMotion } from '../scripts/motion';

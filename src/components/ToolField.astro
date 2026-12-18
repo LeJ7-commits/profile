@@ -1,0 +1,35 @@
+---
+/** Every tool, set as one large flowing paragraph. One group at a time comes into full ink. */
+import { stack } from '../data/profile';
+---
+
+<div class="reveal mt-28 md:mt-36" data-tools>
+  <h3 class="text-subheading font-light tracking-[-0.02em]">The tools I use</h3>
+  <div class="mt-8 flex flex-wrap gap-3" role="group" aria-label="Show a group of tools">
+    {stack.map((g, i) => <button type="button" class="pill pill-inverse pill-pick" data-tool-group={i} aria-pressed={i === 0 ? 'true' : 'false'}>{g.group}</button>)}
+  </div>
+  <ul class="mt-10 flex flex-wrap items-baseline gap-x-[0.6em] gap-y-1 text-subheading font-light tracking-[-0.02em]">
+    {stack.flatMap((g, i) => g.items.map((t) => <li class:list={['tool', i === 0 && 'is-lit']} data-tool={i}>{t}</li>))}
+  </ul>
+</div>
+
+<style>
+  .tool { color: var(--color-pewter); transition: color var(--duration-glide) var(--ease-glide); }
+  .tool.is-lit { color: var(--color-paper); }
+</style>
+
+<script>
+  import { motionOn } from '../scripts/motion-state';
+  const root = document.querySelector<HTMLElement>('[data-tools]')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tool-group]')];
+  const tools = root.querySelectorAll<HTMLElement>('[data-tool]');
+  let index = 0, picked = false, visible = false;
+  const show = (i: number) => {
+    index = i;
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    tools.forEach((t) => t.classList.toggle('is-lit', Number(t.dataset.tool) === i));
+  };
+  buttons.forEach((b, i) => b.addEventListener('click', () => { picked = true; show(i); }));
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(root);
+  setInterval(() => { if (visible && !picked && motionOn() && !document.hidden) show((index + 1) % buttons.length); }, 2800);
+</script>
