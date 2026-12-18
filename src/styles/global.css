@@ -1,7 +1,7 @@
 /* Hallmark · checked: 2026-12-18 · genre: editorial · job: hire, the email in the hero and the close · built: the project · redesign: full, same aurora and type · v2.0.0 */
 /* Hallmark · signature: one ribbon of live aurora narrows from before to after, to scale */
-/* Hallmark · waive 39b · each result is a figure, its unit and its label in one target · the six results are the section's content, set as a picker, not marketing buttons */
-/* Hallmark · waive 26b · the page has no form and no control that can be disabled · the buttons are links, pickers and one pause switch */
+/* Hallmark · waive 39b · each result is a figure, its unit and its label in one target · the six results are the section's content: pick one and the ribbon shows what my work cut */
+/* Hallmark · waive 26b · the page has no form and no control that can be disabled · results, tools, send a bad row and pause motion always work */
 @import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
 @import './tokens.css';
@@ -16,6 +16,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-pewter) transparent;
     scroll-padding-top: var(--nav-height);
     overflow-x: clip;
   }
@@ -93,6 +94,11 @@
       border-color var(--duration-glide) var(--ease-glide),
       background-color var(--duration-quick) ease,
       color var(--duration-quick) ease;
+  }
+  @media (max-width: 359px) {
+    .pill {
+      padding-inline: var(--space-12);
+    }
   }
   .pill:hover {
     background-color: var(--color-wash);

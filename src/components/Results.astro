@@ -22,7 +22,7 @@ const companies = [...new Set(results.map((r) => r.company))];
       <AuroraCanvas flow={0.05} />
       <div class="absolute inset-0" style="background:linear-gradient(to right, var(--color-veil-strong), transparent 48%)"></div>
     </div>
-    <div class="page pointer-events-none absolute inset-0 grid grid-cols-2 items-center" aria-hidden="true">
+    <div class="page pointer-events-none absolute inset-0 grid grid-cols-[auto_auto] items-center justify-between whitespace-nowrap" aria-hidden="true">
       <p class="ribbon-before text-paper"><span class="label block">Before</span><span data-ribbon-before class="text-subheading font-light">{first.before}</span></p>
       <p class="ribbon-after self-start text-right" data-ribbon-after-box style={`--left:${first.left}`}><span class="label block text-felt">After</span><span data-ribbon-after class="text-subheading font-light">{first.after}</span></p>
     </div>
@@ -36,8 +36,8 @@ const companies = [...new Set(results.map((r) => r.company))];
           {results.map((r, i) => r.company === c && (
             <li>
               <button type="button" class="result" data-result={i} data-before={r.before} data-after={r.after} data-left={r.left} aria-pressed={i === 0 ? 'true' : 'false'}>
-                <span class="block text-subheading tracking-[-0.03em] tabular-nums">{r.figure}</span>
-                <span class="block text-body-sm">{r.unit}</span>
+                <span class="block text-subheading tracking-[-0.03em] tabular-nums">{r.figure}</span>{' '}
+                <span class="block text-body-sm">{r.unit}</span>{' '}
                 <span class="label mt-1 block min-h-[2lh] text-felt">{r.label}</span>
                 <span class="sr-only">. Before: {r.before}. After: {r.after}.</span>
               </button>

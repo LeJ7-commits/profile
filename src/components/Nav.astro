@@ -28,7 +28,9 @@ const items = [
   .nav[data-top='true'] { background-color: transparent; }
   .nav-link { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; white-space: nowrap; padding-inline: var(--space-8); cursor: pointer; }
   .nav-link:first-child:not(li *) { margin-left: calc(-1 * var(--space-8)); }
+  .nav-link[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.5em; }
   .nav-link:hover { opacity: 0.7; }
+  @media (max-width: 359px) { .nav-link { padding-inline: 0; min-width: 40px; } }
   .nav-link:active { opacity: 0.5; }
   .i-play { display: none; }
   :global(html[data-motion='off']) .i-play { display: inline; }
@@ -40,9 +42,11 @@ const items = [
   // The bar takes the colour of the band beneath it, and is clear over the hero.
   const nav = document.getElementById('nav')!;
   const bands = [...document.querySelectorAll<HTMLElement>('[data-band]')];
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>('li a')];
   const check = () => {
     const y = nav.offsetHeight / 2;
     const band = bands.find((b) => { const r = b.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    links.forEach((a) => (a.hash === `#${band?.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     if (band) nav.dataset.on = band.dataset.band;
     nav.dataset.top = String(band?.id === 'top' || band?.id === 'contact');
   };

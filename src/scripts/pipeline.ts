@@ -12,7 +12,7 @@ export function initPipeline() {
     const svg = [...root.querySelectorAll<SVGSVGElement>('svg')].find((s) => s.getBoundingClientRect().width > 0)!;
     const i = sent++ % 3;
     const caught = () => {
-      status.textContent = `Caught the bad ${sources[i]} row. The reports stay clean.`;
+      status.textContent = 'Caught at the checks. The reports stay clean.';
       if (!motionOn()) return;
       svg.querySelector('[data-tray]')!.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
     };
@@ -23,7 +23,7 @@ export function initPipeline() {
     row.setAttribute('class', 'bead-sent');
     row.style.offsetPath = `path('${JSON.parse(svg.dataset.bad!)[i]}')`;
     svg.querySelector('[data-sent]')!.append(row);
-    status.textContent = `A bad ${sources[i]} row is on its way.`;
+    status.textContent = `A bad row just left ${sources[i]}.`;
     const run = row.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: 2600, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' });
     run.onfinish = () => { row.remove(); caught(); };
   });
