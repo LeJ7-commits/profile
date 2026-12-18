@@ -5,7 +5,7 @@ import AuroraCanvas from './AuroraCanvas.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer id="contact" data-band="dark" class="inverse relative isolate flex min-h-[90svh] flex-col overflow-hidden bg-obsidian text-paper" aria-labelledby="contact-title">
+<footer id="contact" data-band="dark" class="inverse relative isolate flex min-h-[100svh] scroll-mt-[calc(-1*var(--nav-height))] flex-col overflow-hidden bg-obsidian text-paper" aria-labelledby="contact-title">
   <AuroraCanvas />
   <div class="absolute inset-0 -z-10" style="background: linear-gradient(to top, var(--color-veil-strong), transparent 60%), linear-gradient(to right, var(--color-veil) 25%, transparent 85%)" aria-hidden="true"></div>
   <div class="page flex flex-1 flex-col justify-end pt-[calc(var(--nav-height)+var(--space-40))] pb-10">

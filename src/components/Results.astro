@@ -52,7 +52,7 @@ const companies = [...new Set(results.map((r) => r.company))];
 <style>
   .ribbon-stage {
     container-type: size;
-    height: clamp(250px, 40vh, 400px);
+    height: clamp(240px, calc(100svh - 560px), 400px); /* leaves room for the figures on one screen */
   }
   .ribbon {
     position: relative;
@@ -77,6 +77,8 @@ const companies = [...new Set(results.map((r) => r.company))];
     height: 100%;
     padding: var(--space-12) 0 var(--space-28);
     text-align: left;
+    border-radius: var(--space-20);
+    outline-offset: var(--space-8);
     cursor: pointer;
     transition: color var(--duration-quick) ease;
     color: var(--color-felt);

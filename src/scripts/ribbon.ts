@@ -17,6 +17,7 @@ export function initRibbon() {
   let picked = false;
   let visible = false;
   let hover = false;
+  let focus = false;
 
   const show = (i: number) => {
     index = i;
@@ -34,7 +35,7 @@ export function initRibbon() {
   };
   const sync = () => {
     root.dataset.auto = String(!picked && motionOn());
-    root.dataset.hold = String(!visible || hover);
+    root.dataset.hold = String(!visible || hover || focus);
   };
 
   // The timer line is the clock: when it is full, the next result shows.
@@ -44,6 +45,8 @@ export function initRibbon() {
   buttons.forEach((b, i) => b.addEventListener('click', () => { picked = true; show(i); sync(); }));
   root.addEventListener('pointerover', (e) => { hover = !!(e.target as Element).closest('.result'); sync(); });
   root.addEventListener('pointerleave', () => { hover = false; sync(); });
+  root.addEventListener('focusin', (e) => { focus = (e.target as Element).matches(':focus-visible'); sync(); });
+  root.addEventListener('focusout', () => { focus = false; sync(); });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(root);
   onMotion(sync);
   sync();

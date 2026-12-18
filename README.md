@@ -11,14 +11,14 @@ All copy lives in typed data files. There's no need to touch the components.
 
 | File | Contains |
 |------|----------|
-| `src/data/profile.ts` | Name, links, manifesto, headline metrics, stack, certifications, education |
-| `src/data/experience.ts` | Roles and themed highlights |
+| `src/data/profile.ts` | Name, links, manifesto, results (the ribbon), stack, certifications, education, languages |
+| `src/data/experience.ts` | Roles: headline, diagram, and the results under "All results" |
 
 `npm run build` type-checks these, so a missing field fails the build rather than the page.
 
 ## Design notes
 
-`design/DESIGN.md` explains the design system and records the Hallmark polish pass; the stamp at the top of `src/styles/global.css` is its audit trail.
+`design/DESIGN.md` explains the design system and lists the design passes.
 
 ## Develop
 

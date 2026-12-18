@@ -7,13 +7,13 @@ import SplitText from './SplitText.astro';
 <section id="top" data-band="dark" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-obsidian text-paper">
   <AuroraCanvas />
   <!-- Scrim: darkens the top edge so the nav stays readable, and the foot and left so the name, sentence and actions keep contrast as the aurora moves. -->
-  <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom, var(--color-veil), transparent 220px), linear-gradient(to top, var(--color-veil), transparent 45%), linear-gradient(to right, var(--color-veil) 35%, transparent 85%)" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom, var(--color-veil), transparent 220px), linear-gradient(to top, var(--color-veil) 12%, transparent 50%), linear-gradient(to right, var(--color-veil) 35%, transparent 85%)" aria-hidden="true"></div>
 
   <div class="page flex flex-1 flex-col justify-end pt-[calc(var(--nav-height)+var(--space-40))] pb-12 md:pb-16">
     <h1 class="text-display font-normal tracking-[-0.035em] -ml-[0.04em]">
       <SplitText text="Jay Le" class="block" />
     </h1>
-    <div class="reveal mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8" style="--i:3">
+    <div class="reveal mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8" style="--i:1">
       <p class="max-w-[34ch] text-lede font-light text-paper-soft">{profile.role} at {profile.employer} in {profile.city}. I build data platforms and AI agents.</p>
       <div class="flex flex-wrap gap-3">
         <a href="#results" class="pill pill-solid">See the results</a>
